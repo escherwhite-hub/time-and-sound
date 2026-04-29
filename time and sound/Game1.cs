@@ -14,15 +14,18 @@ namespace time_and_sound
 
         Rectangle window;
 
-        Texture2D bombTexture;
+        Texture2D bombTexture, pliersTexture;
 
-        Rectangle bombRect;
+        Rectangle bombRect, pliersRect;
 
         Rectangle resetRect;
 
         SpriteFont bombText;
 
         SoundEffect explosion;
+
+        SoundEffectInstance explodeInstance;
+
 
         float seconds;
 
@@ -31,7 +34,7 @@ namespace time_and_sound
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
-            IsMouseVisible = true;
+            IsMouseVisible = false;
         }
 
         protected override void Initialize()
@@ -44,6 +47,7 @@ namespace time_and_sound
 
             bombRect = new Rectangle(50, 50, 700, 400);
             resetRect = new Rectangle(253,133, 10, 15);
+            pliersRect = new Rectangle(0, 0, 100, 100);
 
             exploded = false;
 
@@ -59,6 +63,8 @@ namespace time_and_sound
             bombTexture = Content.Load<Texture2D>("bomb");
             bombText = Content.Load<SpriteFont>("bombFont");
             explosion = Content.Load<SoundEffect>("explosion");
+            pliersTexture = Content.Load<Texture2D>("pliers");
+            explodeInstance = explosion.CreateInstance();
 
             // TODO: use this.Content to load your game content here
         }
@@ -87,8 +93,14 @@ namespace time_and_sound
             {
                 exploded = true;
                 seconds = 0f;
-                explosion.Play();
+                explodeInstance.Play();
             }
+          
+            if (exploded && explodeInstance.State == SoundState.Stopped)
+                Exit();
+
+            pliersRect.X = mouseState.Position.X;
+            pliersRect.Y = mouseState.Position.Y;
 
             base.Update(gameTime);
         }
@@ -102,6 +114,7 @@ namespace time_and_sound
 
             _spriteBatch.Draw(bombTexture, bombRect, Color.White);
             _spriteBatch.DrawString(bombText, seconds.ToString("00.0") , new Vector2(270,200), Color.Black);
+            _spriteBatch.Draw(pliersTexture, pliersRect, Color.White);
 
             _spriteBatch.End();
 
